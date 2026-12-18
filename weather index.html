@@ -1,0 +1,61 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Weather Forecast</title>
+</head>
+<body>
+
+<h2>Weather Forecast Application</h2>
+
+<input type="text" id="city"
+       placeholder="Enter city name">
+
+<button onclick="getWeather()">
+    Check Weather
+</button>
+
+<h3 id="result"></h3>
+
+<script>
+async function getWeather() {
+
+    let city = document.getElementById("city").value;
+
+    // Get city location
+    let geo = await fetch(
+      `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1`
+    );
+
+    let location = await geo.json();
+
+    if (!location.results) {
+        document.getElementById("result").innerHTML =
+            "City not found";
+        return;
+    }
+
+    let lat = location.results[0].latitude;
+    let lon = location.results[0].longitude;
+
+    // Get weather data
+    let response = await fetch(
+      `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,wind_speed_10m`
+    );
+
+    let data = await response.json();
+
+    // Display weather details
+    document.getElementById("result").innerHTML =
+      "City: " + city +
+      "<br>Temperature: " +
+      data.current.temperature_2m + " °C" +
+      "<br>Humidity: " +
+      data.current.relative_humidity_2m + " %" +
+      "<br>Wind Speed: " +
+      data.current.wind_speed_10m + " km/h";
+}
+</script>
+
+</body>
+</html>
